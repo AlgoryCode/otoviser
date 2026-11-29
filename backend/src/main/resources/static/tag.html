@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="/otoviser-logo.png">
+    <title>OtoViser · Araç sahibine ulaşın</title>
+    <style>
+        :root {
+            --bg: #f6f5fa; --card: #ffffff; --ink: #1b1824; --muted: #6b6676; --line: #e6e3ed;
+            --brand: #6417f9; --brand-soft: #efe8ff; --red: #c02d2d; --red-soft: #fdecec; --amber: #a15c07; --amber-soft: #fdf3e2;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root { --bg: #111015; --card: #1c1a23; --ink: #f3f1f8; --muted: #aaa4b6; --line: #2f2c38;
+                    --brand: #9d7bff; --brand-soft: #2a2140; --red: #f59a9a; --red-soft: #2e1717; --amber: #f6b450; --amber-soft: #2c2212; }
+        }
+        * { box-sizing: border-box; }
+        html, body { height: 100%; }
+        body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-text-size-adjust: 100%; }
+        [hidden] { display: none !important; }
+        main { max-width: 520px; margin: 0 auto; min-height: 100%; display: flex; flex-direction: column; padding: 14px 16px 20px; }
+        .brand { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-weight: 800; font-size: 17px; letter-spacing: -.01em; }
+        .brand img { height: 22px; }
+        .brand .viser { color: var(--brand); }
+        .hero { text-align: center; padding: 34px 0 26px; }
+        h1 { font-size: 25px; line-height: 1.2; margin: 0; letter-spacing: -.01em; }
+        .plate { display: inline-flex; margin-top: 16px; border: 2px solid #111; border-radius: 8px; overflow: hidden; background: #fff; color: #111; }
+        .plate .tr { background: #1f4fd6; color: #fff; font-size: 12px; font-weight: 700; padding: 0 7px 5px; display: flex; align-items: flex-end; }
+        .plate .number { font: 700 30px/1 ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: .08em; padding: 9px 14px; }
+        .choices { display: grid; gap: 12px; }
+        .choice { display: flex; align-items: center; gap: 16px; width: 100%; text-align: left; background: var(--card); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 20px; font: inherit; cursor: pointer; }
+        .choice:active { transform: scale(.99); }
+        .choice .icon { width: 56px; height: 56px; border-radius: 18px; display: grid; place-items: center; flex-shrink: 0; }
+        .choice strong { font-size: 19px; flex: 1; }
+        .i-msg { background: var(--brand-soft); color: var(--brand); }
+        .i-dmg { background: var(--red-soft); color: var(--red); }
+        .notice { display: flex; gap: 12px; align-items: flex-start; border-radius: 18px; padding: 18px; }
+        .notice svg { flex-shrink: 0; }
+        .notice strong { display: block; font-size: 18px; }
+        .notice.paused { background: var(--amber-soft); color: var(--amber); }
+        .notice.gone { background: var(--red-soft); color: var(--red); }
+        .call { display: flex; align-items: center; justify-content: center; gap: 8px; margin-top: 14px; color: var(--brand); font-weight: 700; text-decoration: none; padding: 12px; }
+        /* Chat */
+        .panel { flex: 1; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; min-height: 60vh; }
+        .panel-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
+        .back { border: 0; background: none; color: var(--ink); padding: 4px; cursor: pointer; display: grid; place-items: center; }
+        .panel-head .title { flex: 1; font-weight: 700; }
+        .panel-head .sub { display: block; font-size: 12px; color: var(--muted); font-weight: 400; }
+        .live { font-size: 12px; color: var(--muted); }
+        .live[data-online="true"] { color: #0f8a5f; }
+        .thread { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+        .private { align-self: center; display: flex; align-items: center; gap: 5px; font-size: 12px; color: var(--muted); background: var(--bg); border-radius: 999px; padding: 4px 10px; margin-bottom: 4px; }
+        .bubble { max-width: 82%; padding: 10px 14px; border-radius: 18px; font-size: 16px; overflow-wrap: anywhere; }
+        .bubble.visitor { align-self: flex-end; background: #6417f9; color: #fff; border-bottom-right-radius: 6px; }
+        .bubble.owner { align-self: flex-start; background: var(--bg); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+        .bubble img { display: block; max-width: 100%; border-radius: 12px; margin-bottom: 6px; }
+        .meta { display: flex; align-items: center; justify-content: flex-end; gap: 3px; font-size: 11px; margin-top: 2px; }
+        .meta time { opacity: .8; }
+        .ticks { display: inline-flex; color: rgba(255,255,255,.75); }
+        .ticks.seen { color: #5ccfff; }
+        .typing { font-size: 13px; color: var(--muted); font-style: italic; padding: 0 14px 6px; }
+        .hint { align-self: center; font-size: 13px; color: var(--muted); margin-top: 6px; text-align: center; }
+        .quick { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 4px 0 8px; }
+        .quick button {  border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 13px; font: inherit; font-size: 14px; cursor: pointer; white-space: nowrap; }
+        .quick button:active { background: var(--brand-soft); border-color: var(--brand); }
+        .composer { display: flex; gap: 8px; padding: 10px 12px 12px; border-top: 1px solid var(--line); }
+        .composer input { flex: 1; min-width: 0; font: inherit; font-size: 16px; border: 1.5px solid var(--line); border-radius: 999px; padding: 11px 16px; background: var(--card); color: var(--ink); }
+        .composer input:focus { outline: none; border-color: var(--brand); }
+        .send { width: 46px; height: 46px; flex-shrink: 0; border: 0; border-radius: 50%; background: #6417f9; color: #fff; display: grid; place-items: center; cursor: pointer; }
+        .send:disabled { opacity: .5; }
+        .error { color: var(--red); font-size: 14px; padding: 0 14px 10px; }
+        /* Damage */
+        .damage { padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+        .pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border: 2px dashed var(--line); border-radius: 18px; padding: 34px 16px; color: var(--muted); cursor: pointer; text-align: center; }
+        .pick strong { color: var(--ink); font-size: 18px; }
+        .preview { width: 100%; border-radius: 16px; max-height: 320px; object-fit: cover; cursor: pointer; }
+        textarea { width: 100%; font: inherit; font-size: 16px; border: 1.5px solid var(--line); border-radius: 16px; padding: 12px 14px; background: var(--card); color: var(--ink); min-height: 84px; resize: vertical; }
+        textarea:focus { outline: none; border-color: var(--brand); }
+        .primary { width: 100%; border: 0; border-radius: 16px; padding: 16px; background: #6417f9; color: #fff; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer; }
+        .primary:disabled { opacity: .55; }
+        .promo { margin-top: 22px; text-align: center; font-size: 14px; color: var(--muted); }
+        .promo a { color: var(--brand); font-weight: 700; text-decoration: none; }
+    </style>
+</head>
+<body>
+<main>
+    <div class="brand"><img src="/otoviser-logo.png" alt=""><span>Oto<span class="viser">Viser</span></span></div>
+
+    <!-- Home: title, plate and the two choices. -->
+    <section id="home">
+        <div class="hero">
+            <h1>Bu aracın sahibine ulaşın</h1>
+            <div class="plate" id="plate-box" hidden><span class="tr">TR</span><span class="number" id="plate"></span></div>
+        </div>
+
+        <div class="notice gone" id="unavailable" hidden>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+            <div><strong>Bu QR kod artık geçerli değil</strong>Araç sahibi kodu yenilemiş olabilir.</div>
+        </div>
+        <div class="notice paused" id="paused" hidden>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 9v6M14 9v6"/></svg>
+            <div><strong>Araç sahibine şu an ulaşılamıyor</strong>Lütfen daha sonra tekrar deneyin.</div>
+        </div>
+
+        <div class="choices" id="choices" hidden>
+            <button class="choice" type="button" data-go="chat">
+                <span class="icon i-msg"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+                <strong id="chat-label">Mesaj gönder</strong>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+            <button class="choice" type="button" data-go="damage">
+                <span class="icon i-dmg"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></span>
+                <strong>Hasar bildir</strong>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg>
+            </button>
+        </div>
+        <a class="call" id="owner-phone-link" href="#" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>
+            <span id="owner-phone-text">Araç sahibini ara</span>
+        </a>
+        <p class="promo">Sen de aracın için ücretsiz QR al · <a href="https://play.google.com/store/apps/details?id=com.otoviser.app">OtoViser'ı indir</a></p>
+    </section>
+
+    <!-- Chat: quick messages as badges at the top of the composer, or type your own. -->
+    <section class="panel" id="chat" hidden>
+        <div class="panel-head">
+            <button class="back" type="button" data-go="home" aria-label="Geri"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <span class="title">Araç sahibi<span class="sub" id="chat-plate"></span></span>
+            <span class="live" id="live-status"></span>
+        </div>
+        <div class="thread" id="thread" aria-live="polite">
+            <div class="private"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>Numaranız gizli kalır</div>
+            <div class="hint" id="quick-hint">Hazır mesajlardan birine dokunun ya da aşağıya yazın</div>
+            <div class="quick" id="quick" role="group" aria-label="Hazır mesajlar">
+            <button type="button">Aracınız çıkışı kapatıyor</button>
+            <button type="button">Farlarınız açık kalmış</button>
+            <button type="button">Camınız açık kalmış</button>
+            <button type="button">Aracınız çekiliyor</button>
+            <button type="button">Alarmınız çalıyor</button>
+            <button type="button">Aracınıza çarpıldı, lütfen gelin</button>
+        </div>
+        </div>
+        <div class="typing" id="typing" hidden>Araç sahibi yazıyor…</div>
+        <div class="error" id="chat-error" hidden></div>
+        <form class="composer" id="composer">
+            <input id="composer-input" maxlength="500" autocomplete="off" placeholder="Mesaj yazın" aria-label="Mesaj">
+            <button class="send" type="submit" aria-label="Gönder"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/></svg></button>
+        </form>
+    </section>
+
+    <!-- Damage report: one photo, an optional line, send; the answer then comes in the chat. -->
+    <section class="panel" id="damage" hidden>
+        <div class="panel-head">
+            <button class="back" type="button" data-go="home" aria-label="Geri"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button>
+            <span class="title">Hasar bildir</span>
+        </div>
+        <form class="damage" id="damage-form">
+            <label class="pick" for="d-photo" id="d-pick">
+                <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                <strong>Fotoğraf çekin</strong>
+                <span>ya da galeriden seçin</span>
+            </label>
+            <input id="d-photo" name="photo" type="file" accept="image/*" capture="environment" hidden>
+            <img class="preview" id="d-preview" alt="Seçilen fotoğraf" hidden>
+            <textarea id="d-note" name="note" maxlength="500" placeholder="Ne oldu? (isteğe bağlı)"></textarea>
+            <div class="error" id="damage-error" hidden style="padding:0"></div>
+            <button class="primary" type="submit">Hasarı bildir</button>
+        </form>
+    </section>
+</main>
+<script>
+    const token = location.pathname.split("/").filter(Boolean).pop();
+    const apiBase = `/api/v1/public/tags/${encodeURIComponent(token)}`;
+    const conversationKey = `otoviser.conversation.${token}`;
+    const MAX_PHOTO_EDGE = 1600, FALLBACK_POLL_MS = 15000, TYPING_SEND_MS = 3000, TYPING_SHOW_MS = 5000, MAX_RECONNECT_MS = 30000;
+    const FIRST_LABELS = {CALL_REQUEST: "Arama isteği gönderildi", DAMAGE_REPORT: "📷 Hasar bildirimi gönderildi"};
+
+    /** Two ticks: white-grey once delivered, blue once the owner has seen it (only when the owner allows it). */
+    const TICKS = '<svg width="18" height="11" viewBox="0 0 18 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1.5 5.8l3.2 3.2L11 2.2"/><path d="M8 8.4l.6.6L16.5 2.2"/></svg>';
+
+    const chat = {token: null, socket: null, reconnectMs: 1000, pollTimer: null, typingTimer: null, lastTypingSent: 0, seenReplyId: null,
+        data: {type: null, content: null, createdAt: null, ownerSeen: false, replies: []}};
+    let plate = "";
+
+    function show(view) {
+        ["home", "chat", "damage"].forEach(id => document.getElementById(id).hidden = id !== view);
+        if (view === "chat") {
+            renderThread();
+            setTimeout(() => document.getElementById("composer-input").focus(), 50);
+        }
+        window.scrollTo(0, 0);
+    }
+
+    async function loadVehicle() {
+        const response = await fetch(apiBase).catch(() => null);
+        if (!response?.ok) { document.getElementById("unavailable").hidden = false; return; }
+        const vehicle = await response.json();
+        plate = vehicle.plate ?? "";
+        document.getElementById("plate").textContent = plate;
+        document.getElementById("plate-box").hidden = !plate;
+        document.getElementById("chat-plate").textContent = plate;
+        if (vehicle.ownerPhone) {
+            const link = document.getElementById("owner-phone-link");
+            link.href = `tel:${vehicle.ownerPhone.replace(/\s/g, "")}`;
+            document.getElementById("owner-phone-text").textContent = `Araç sahibini ara · ${vehicle.ownerPhone}`;
+            link.hidden = false;
+        }
+        if (!vehicle.available) { document.getElementById("paused").hidden = false; return; }
+        document.getElementById("choices").hidden = false;
+        await watchConversation();
+    }
+
+    // ---- conversation ----
+    async function watchConversation() {
+        const saved = readConversation();
+        if (!saved || chat.token === saved) return;
+        chat.socket?.close();
+        chat.socket = null;
+        chat.token = saved;
+        await refreshConversation();
+        connect();
+    }
+
+    function connect() {
+        const scheme = location.protocol === "https:" ? "wss" : "ws";
+        const socket = new WebSocket(`${scheme}://${location.host}/api/v1/public/ws/conversations/${encodeURIComponent(chat.token)}`);
+        chat.socket = socket;
+        socket.onopen = () => { chat.reconnectMs = 1000; stopPolling(); setLive(true); refreshConversation(); };
+        socket.onmessage = event => onLiveEvent(JSON.parse(event.data));
+        socket.onclose = () => {
+            if (chat.socket !== socket) return;
+            setLive(false); startPolling();
+            setTimeout(connect, chat.reconnectMs);
+            chat.reconnectMs = Math.min(chat.reconnectMs * 2, MAX_RECONNECT_MS);
+        };
+    }
+
+    function onLiveEvent(event) {
+        if (event.type === "REPLY") { addReply(event.reply); if (event.reply.author === "OWNER") showTyping(false); }
+        else if (event.type === "SEEN") { chat.data.ownerSeen = true; renderThread(); }
+        else if (event.type === "TYPING") showTyping(true);
+    }
+
+    async function refreshConversation() {
+        const response = await fetch(`/api/v1/public/conversations/${encodeURIComponent(chat.token)}`).catch(() => null);
+        if (!response?.ok) return;
+        chat.data = await response.json();
+        renderThread();
+    }
+
+    function addReply(reply) {
+        if (chat.data.replies.some(r => r.id === reply.id)) return;
+        chat.data.replies.push(reply);
+        if (reply.author === "VISITOR") chat.data.ownerSeen = false;
+        renderThread();
+    }
+
+    function renderThread() {
+        const {type, content, createdAt, replies, ownerSeen} = chat.data;
+        const entries = [];
+        if (createdAt) entries.push({author: "VISITOR", content: content ? (type === "DAMAGE_REPORT" ? "📷 " + content : content) : FIRST_LABELS[type], createdAt});
+        entries.push(...replies);
+        const started = entries.length > 0;
+        document.getElementById("chat-label").textContent = started ? "Sohbete dön" : "Mesaj gönder";
+        // Quick messages help start the conversation; once it is going, the box is enough.
+        document.getElementById("quick").hidden = started;
+        document.getElementById("quick-hint").hidden = started;
+
+        const thread = document.getElementById("thread");
+        thread.querySelectorAll(".bubble").forEach(n => n.remove());
+        // A message counts as seen when the owner read the conversation or answered after it (and allows "seen").
+        const lastOwnerAt = Math.max(0, ...entries.filter(e => e.author === "OWNER").map(e => Date.parse(e.createdAt)));
+        const receipts = chat.data.readReceipts !== false;
+        // Remember how far the owner had read, so a new line going out does not turn the older ones grey again.
+        if (ownerSeen) chat.seenUpTo = Math.max(chat.seenUpTo ?? 0, ...entries.map(e => Date.parse(e.createdAt)));
+        const seenUpTo = Math.max(lastOwnerAt, chat.seenUpTo ?? 0);
+        entries.forEach(entry => thread.append(bubble(entry, receipts && Date.parse(entry.createdAt) <= seenUpTo)));
+        const last = entries.at(-1);
+        thread.scrollTop = thread.scrollHeight;
+        if (last?.author === "OWNER" && !document.getElementById("chat").hidden) markSeen(last.id);
+    }
+
+    function bubble(entry, seen) {
+        const mine = entry.author !== "OWNER";
+        const item = document.createElement("div");
+        item.className = `bubble ${mine ? "visitor" : "owner"}`;
+        item.append(document.createTextNode(entry.content));
+        const meta = document.createElement("div");
+        meta.className = "meta";
+        const time = document.createElement("time");
+        time.textContent = new Date(entry.createdAt).toLocaleTimeString("tr-TR", {hour: "2-digit", minute: "2-digit"});
+        meta.append(time);
+        if (mine) {
+            const ticks = document.createElement("span");
+            ticks.className = `ticks${seen ? " seen" : ""}`;
+            ticks.title = seen ? "Görüldü" : "İletildi";
+            ticks.innerHTML = TICKS;
+            meta.append(ticks);
+        }
+        item.append(meta);
+        return item;
+    }
+
+    function markSeen(replyId) {
+        if (document.hidden || chat.seenReplyId === replyId) return;
+        chat.seenReplyId = replyId;
+        fetch(`/api/v1/public/conversations/${encodeURIComponent(chat.token)}/seen`, {method: "POST"});
+    }
+
+    function showTyping(visible) {
+        clearTimeout(chat.typingTimer);
+        document.getElementById("typing").hidden = !visible;
+        if (visible) chat.typingTimer = setTimeout(() => showTyping(false), TYPING_SHOW_MS);
+    }
+
+    function setLive(online) {
+        const s = document.getElementById("live-status");
+        s.dataset.online = String(online);
+        s.textContent = online ? "● Canlı" : "";
+    }
+
+    function startPolling() { if (!chat.pollTimer) chat.pollTimer = setInterval(refreshConversation, FALLBACK_POLL_MS); }
+    function stopPolling() { clearInterval(chat.pollTimer); chat.pollTimer = null; }
+    function readConversation() { try { return localStorage.getItem(conversationKey); } catch { return null; } }
+    function rememberConversation(c) { try { localStorage.setItem(conversationKey, c); } catch { /* private mode */ } }
+
+    function chatError(text) {
+        const e = document.getElementById("chat-error");
+        e.textContent = text ?? "";
+        e.hidden = !text;
+    }
+
+    async function errorText(response) {
+        const body = response ? await response.json().catch(() => ({})) : {};
+        return body.errors?.[0]?.message ?? body.message ?? "Gönderilemedi. İnternet bağlantınızı kontrol edip tekrar deneyin.";
+    }
+
+    /** The first line starts the conversation; later ones are replies in it. */
+    async function sendText(content) {
+        content = content.trim();
+        if (!content) return false;
+        chatError(null);
+        const send = document.querySelector(".send");
+        send.disabled = true;
+        let response;
+        if (chat.token && chat.data.createdAt) {
+            response = await fetch(`/api/v1/public/conversations/${encodeURIComponent(chat.token)}/replies`, {
+                method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({content})
+            }).catch(() => null);
+            send.disabled = false;
+            if (response?.ok) { addReply(await response.json()); return true; }
+        } else {
+            response = await fetch(`${apiBase}/messages`, {
+                method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({content})
+            }).catch(() => null);
+            send.disabled = false;
+            if (response?.ok) {
+                const {conversationToken} = await response.json();
+                rememberConversation(conversationToken);
+                await watchConversation();
+                return true;
+            }
+        }
+        chatError(await errorText(response));
+        return false;
+    }
+
+    // ---- damage ----
+    async function downscale(file) {
+        const bitmap = await createImageBitmap(file);
+        const scale = Math.min(1, MAX_PHOTO_EDGE / Math.max(bitmap.width, bitmap.height));
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(bitmap.width * scale);
+        canvas.height = Math.round(bitmap.height * scale);
+        canvas.getContext("2d").drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+        return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", 0.8));
+    }
+
+    document.getElementById("damage-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const error = document.getElementById("damage-error");
+        const file = document.getElementById("d-photo").files[0];
+        if (!file) { error.textContent = "Lütfen önce bir fotoğraf çekin ya da seçin."; error.hidden = false; return; }
+        error.hidden = true;
+        const button = event.target.querySelector(".primary");
+        button.disabled = true; button.textContent = "Gönderiliyor…";
+        const data = new FormData();
+        data.set("photo", await downscale(file), "hasar.jpg");
+        const note = document.getElementById("d-note").value.trim();
+        if (note) data.set("note", note);
+        const response = await fetch(`${apiBase}/damage-reports`, {method: "POST", body: data}).catch(() => null);
+        button.disabled = false; button.textContent = "Hasarı bildir";
+        if (response?.ok) {
+            const {conversationToken} = await response.json();
+            rememberConversation(conversationToken);
+            event.target.reset();
+            document.getElementById("d-preview").hidden = true;
+            document.getElementById("d-pick").hidden = false;
+            chat.token = null;
+            await watchConversation();
+            show("chat");
+            return;
+        }
+        error.textContent = await errorText(response);
+        error.hidden = false;
+    });
+
+    document.getElementById("d-photo").addEventListener("change", event => {
+        const [file] = event.target.files;
+        if (!file) return;
+        const preview = document.getElementById("d-preview");
+        preview.src = URL.createObjectURL(file);
+        preview.hidden = false;
+        document.getElementById("d-pick").hidden = true;
+    });
+    document.getElementById("d-preview").addEventListener("click", () => document.getElementById("d-photo").click());
+
+    // ---- wiring ----
+    document.querySelectorAll("[data-go]").forEach(b => b.addEventListener("click", () => show(b.dataset.go)));
+    document.querySelectorAll("#quick button").forEach(b => b.addEventListener("click", () => sendText(b.textContent)));
+    document.getElementById("composer").addEventListener("submit", async event => {
+        event.preventDefault();
+        const input = document.getElementById("composer-input");
+        if (await sendText(input.value)) input.value = "";
+    });
+    document.getElementById("composer-input").addEventListener("input", () => {
+        const now = Date.now();
+        if (chat.socket?.readyState === WebSocket.OPEN && now - chat.lastTypingSent > TYPING_SEND_MS) {
+            chat.lastTypingSent = now;
+            chat.socket.send(JSON.stringify({type: "TYPING"}));
+        }
+    });
+    document.addEventListener("visibilitychange", () => { if (!document.hidden && chat.token) renderThread(); });
+
+    loadVehicle();
+</script>
+</body>
+</html>

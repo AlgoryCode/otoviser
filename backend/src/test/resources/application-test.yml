@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:otoviser-test;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    username: sa
+    password:
+
+app:
+  storage:
+    type: memory
+  # Existing suites sign businesses up and use them right away; AuthHardeningIntegrationTest turns it back on.
+  auth:
+    email-verification:
+      enabled: false

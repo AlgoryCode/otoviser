@@ -1,0 +1,93 @@
+spring:
+  application:
+    name: otoviser-backend
+  config:
+    # Local secrets such as the storage keys; in production the same names come from the environment.
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/otoviser}
+    username: ${DB_USERNAME:postgres}
+    password: ${DB_PASSWORD:postgres}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  messages:
+    basename: messages
+    fallback-to-system-locale: false
+  servlet:
+    multipart:
+      # Photos are shrunk on the phone; this only stops oversized uploads before they reach the code.
+      max-file-size: 6MB
+      max-request-size: 6MB
+  # Verification and password-change codes. Without MAIL_HOST the codes are only written to the log.
+  mail:
+    host: ${MAIL_HOST:}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${MAIL_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${MAIL_STARTTLS:true}
+  web:
+    locale: tr
+    locale-resolver: accept-header
+
+server:
+  port: ${PORT:8080}
+  forward-headers-strategy: native
+
+app:
+  time-zone: ${APP_TIME_ZONE:Europe/Istanbul}
+  # Araç QR'ı: the windshield code and its public page (/t/<token>).
+  tag:
+    # Where printed QR codes point; must be the public address of this server in every real environment.
+    public-base-url: ${APP_PUBLIC_BASE_URL:http://localhost:8080}
+    rate-limit:
+      public-requests-per-minute: 30
+    moderation:
+      # Matched as whole words after lower-casing; extend per deployment.
+      blocked-words: [amk, aq, orospu, piç, siktir, yavşak, oç, gerizekalı, salak, şerefsiz, ibne, fuck, shit]
+    retention:
+      messages: 90d
+  appointments:
+    opening-time: ${APPOINTMENT_OPENING_TIME:09:00}
+    closing-time: ${APPOINTMENT_CLOSING_TIME:18:00}
+    slot-length: ${APPOINTMENT_SLOT_LENGTH:30m}
+    slot-capacity: ${APPOINTMENT_SLOT_CAPACITY:2}
+  mail:
+    from: ${MAIL_FROM:OtoViser <no-reply@otoviser.com>}
+  # Sign-in protection, as in AlgoryQR.
+  auth:
+    login-max-failures: ${AUTH_LOGIN_MAX_FAILURES:10}
+    login-max-lock-minutes: ${AUTH_LOGIN_MAX_LOCK_MINUTES:15}
+    email-verification:
+      # OtoViser businesses confirm their e-mail with a 6-digit code before using the app.
+      enabled: ${AUTH_EMAIL_VERIFICATION_ENABLED:true}
+      code-validity-minutes: 15
+      max-attempts: 5
+      lock-minutes: 15
+    password-change:
+      code-validity-minutes: 5
+  jwt:
+    # Development key only. Override with JWT_SECRET (base64, at least 256 bits) in every real environment.
+    secret: ${JWT_SECRET:3q6m1mJ0mT9kz7m2yq0XWm8w4b0V3n6R1a5s9d2f7g4h8j1k5l9z3x6c0v2b7n4m}
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+  storage:
+    type: ${STORAGE_TYPE:seaweed}
+    # Same SeaweedFS as qr-service (its docker-compose.seaweedfs.yml exposes the Filer on 8888), own bucket.
+    filer-url: ${STORAGE_FILER_URL:http://localhost:8888}
+    s3-endpoint: ${STORAGE_S3_ENDPOINT:}
+    access-key: ${STORAGE_ACCESS_KEY:}
+    secret-key: ${STORAGE_SECRET_KEY:}
+    bucket: ${STORAGE_BUCKET:otoviser-photos}
+    max-file-size-bytes: ${STORAGE_MAX_FILE_SIZE_BYTES:5242880}
+  platform-admin:
+    # OtoViser admin panel account, created on start-up when both are set and the e-mail is not taken yet.
+    email: ${PLATFORM_ADMIN_EMAIL:}
+    password: ${PLATFORM_ADMIN_PASSWORD:}
+  push:
+    # Firebase service account key used to send push notifications: a file path, or the key's JSON itself in
+    # FIREBASE_CREDENTIALS_JSON. Without it notifications stay in-app only.
+    firebase-credentials-file: ${FIREBASE_CREDENTIALS_FILE:${FIREBASE_CREDENTIALS_JSON:}}

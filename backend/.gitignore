@@ -1,0 +1,16 @@
+# Build output
+target/
+
+# Local secrets and databases
+.env
+*firebase-adminsdk*.json
+firebase*.json
+data/
+*.mv.db
+*.trace.db
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.DS_Store

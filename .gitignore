@@ -1,0 +1,33 @@
+# Local secrets — never commit
+demo-accounts.local.md
+.env
+.env.local
+**/keystore.properties
+*.jks
+*.keystore
+*firebase-adminsdk*.json
+
+# Build output and dependencies
+node_modules/
+.next/
+build/
+target/
+.gradle/
+.kotlin/
+dist/
+*.tsbuildinfo
+app/store/*.aab
+app/store/*.apk
+
+# Local databases
+backend/data/
+
+# Tools and OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+.claude/
+graphify-out/
+xcuserdata/
+local.properties

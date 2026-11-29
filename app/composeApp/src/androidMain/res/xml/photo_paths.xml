@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Camera captures are written here before being shrunk and uploaded. -->
+<paths>
+    <cache-path name="photos" path="photos/" />
+    <!-- Files handed to the share sheet, such as the printable QR label. -->
+    <cache-path name="shared" path="shared/" />
+</paths>

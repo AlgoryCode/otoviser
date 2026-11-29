@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "938714345732",
+    "project_id": "carviser-80e04",
+    "storage_bucket": "carviser-80e04.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:938714345732:android:c5de6cf7d8536ea5662051",
+        "android_client_info": {
+          "package_name": "com.otoviser.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD-RCleKHCi8vinEUEwk-Yxj8t0G50QXYs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
